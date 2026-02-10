@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/auth_nav"
+    app:startDestination="@id/loginPasswordFragment">
+
+    <!-- 🔐 LOGIN / AUTH LANDING -->
+    <fragment
+        android:id="@+id/loginPasswordFragment"
+        android:name="com.aktech.skillverify.fragments.LoginPasswordFragment"
+        android:label="Login">
+
+        <!-- Go to email -->
+        <action
+            android:id="@+id/action_login_to_email"
+            app:destination="@id/emailFragment" />
+    </fragment>
+
+    <!-- 📧 EMAIL -->
+    <fragment
+        android:id="@+id/emailFragment"
+        android:name="com.aktech.skillverify.fragments.EmailFragment"
+        android:label="Email">
+
+        <!-- New user -->
+        <action
+            android:id="@+id/action_email_to_createPassword"
+            app:destination="@id/createPasswordFragment" />
+
+        <!-- Existing user -->
+        <action
+            android:id="@+id/action_email_to_login"
+            app:destination="@id/loginPasswordFragment" />
+    </fragment>
+
+    <!-- 🔑 CREATE PASSWORD -->
+    <fragment
+        android:id="@+id/createPasswordFragment"
+        android:name="com.aktech.skillverify.fragments.CreatePasswordFragment"
+        android:label="Create Password">
+
+        <action
+            android:id="@+id/action_password_to_name"
+            app:destination="@id/nameFragment" />
+        <action
+            android:id="@+id/action_password_to_email"
+            app:destination="@id/emailFragment" />
+    </fragment>
+
+    <!-- 👤 NAME -->
+    <fragment
+        android:id="@+id/nameFragment"
+        android:name="com.aktech.skillverify.fragments.NameFragment"
+        android:label="Name" />
+</navigation>

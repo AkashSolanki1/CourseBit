@@ -1,0 +1,35 @@
+<resources>
+    <color name="primary">#4F46E5</color>
+    <color name="primary_light">#EEF2FF</color>
+    <color name="primary_dark">#4338CA</color>
+
+    <color name="success">#22C55E</color>
+    <color name="success_light">#DCFCE7</color>
+
+    <color name="accent">#F59E0B</color>
+    <color name="accent_light">#FEF3C7</color>
+    <!-- ===== QUIZ STATES (REQUIRED) ===== -->
+    <color name="option_default">#374151</color>
+    <color name="option_selected">#4338CA</color>
+    <color name="option_correct">#166534</color>
+    <color name="option_wrong">#7F1D1D</color>
+    <color name="option_text">#FFFFFF</color>
+
+    <color name="bg_app">#F7F8FC</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="divider">#E5E7EB</color>
+    <!-- REQUIRED -->
+    <color name="error">#DC2626</color>
+    <color name="error_light">#FEE2E2</color>
+
+
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#4B5563</color>
+    <color name="text_disabled">#9CA3AF</color>
+    <color name="orange">#F59E0B</color>
+    <color name="blue">#2196F3</color>
+    <color name="red">#FF0000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="gray">#F3F4F6</color>
+</resources>

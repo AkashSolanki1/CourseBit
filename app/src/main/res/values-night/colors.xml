@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== BRAND ===== -->
+    <color name="primary">#818CF8</color>
+    <color name="primary_dark">#6366F1</color>
+    <color name="primary_light">#312E81</color>  <!-- Fixed highlight -->
+
+    <!-- ===== SUCCESS / ERROR ===== -->
+    <color name="success">#4ADE80</color>
+    <color name="success_light">#064E3B</color>
+
+    <color name="error">#F87171</color>
+    <color name="error_light">#7F1D1D</color>
+
+    <!-- ===== ACCENT ===== -->
+    <color name="accent">#FBBF24</color>
+    <color name="accent_light">#422006</color>
+
+    <!-- ===== BACKGROUNDS ===== -->
+    <color name="bg_app">#0F172A</color>
+    <color name="bg_card">#111827</color>
+    <color name="bg_certificate">#FFFFFF</color> <!-- Force light certificate -->
+
+    <!-- ===== DIVIDERS ===== -->
+    <color name="divider">#1F2937</color>
+    <color name="orange">#F59E0B</color>
+
+    <!-- ===== TEXT ===== -->
+    <color name="text_primary">#F9FAFB</color>
+    <color name="text_secondary">#D1D5DB</color>
+    <color name="text_disabled">#6B7280</color>
+
+    <!-- ===== QUIZ STATES ===== -->
+    <color name="option_default">#afb2b8</color>
+    <color name="option_selected">#312E81</color>
+    <color name="option_correct">#064E3B</color>
+    <color name="option_wrong">#7F1D1D</color>
+    <color name="option_text">#000000</color>
+    <color name="blue">#2196F3</color>
+
+</resources>

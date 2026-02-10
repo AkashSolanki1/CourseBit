@@ -1,0 +1,15 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/bottomeditprofile"
+        android:title="Edit Profile"/>
+
+    <item
+        android:id="@+id/bottompremium"
+        android:title="Go Premium"/>
+
+    <item
+        android:id="@+id/bottomrefer"
+        android:title="Refer and Earn"/>
+
+</menu>

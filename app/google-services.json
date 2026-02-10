@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "658017096267",
+    "project_id": "skillverify-594e5",
+    "storage_bucket": "skillverify-594e5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658017096267:android:8ad97eb86aec25bca833ce",
+        "android_client_info": {
+          "package_name": "com.aktech.skillverify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwZ5MRBmZ6io4LoySY94eH9Bfy55deaQo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
