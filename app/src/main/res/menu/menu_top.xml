@@ -11,5 +11,8 @@
     <item
         android:id="@+id/bottomrefer"
         android:title="Refer and Earn"/>
+    <item
+        android:id="@+id/certificates"
+        android:title="Download Certificates"/>
 
 </menu>

@@ -2,4 +2,8 @@
     <string name="app_name">SkillVerify</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="default_web_client_id">
+658017096267-teg5d5fj3mbq4ifs8b89r8kameniufcq.apps.googleusercontent.com
+</string>
+
 </resources>

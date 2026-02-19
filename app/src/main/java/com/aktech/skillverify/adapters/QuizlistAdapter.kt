@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.aktech.skillverify.activities.QuizActivity
 import com.aktech.skillverify.databinding.QuizItemRecyclerRowBinding
-import com.aktech.skillverify.models.QuestionModel
 import com.aktech.skillverify.models.QuizModel
 
 class QuizlistAdapter(
@@ -18,6 +17,7 @@ class QuizlistAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(model: QuizModel) {
+
             binding.apply {
                 quizTitleText.text = model.title
                 quizTimeText.text = "${model.time} min"
@@ -25,27 +25,13 @@ class QuizlistAdapter(
 
                 root.setOnClickListener {
 
-                    // 🔹 1. Shuffle questions
-                    val shuffledQuestions = model.questionList.shuffled()
-
-                    // 🔹 2. Limit to max 50
-                    val finalQuestions = shuffledQuestions
-                        .take(50)
-                        .map { question ->
-
-                            // 🔥 3. Shuffle options for EACH question
-                            QuestionModel(
-                                question = question.question,
-                                options = question.options.shuffled(),
-                                correct = question.correct
-                            )
-                        }
-
-                    // 🔹 4. Launch quiz
-                    QuizActivity.questionModelList = finalQuestions
-                    QuizActivity.time = model.time
-
+                    // 🔥 Pass courseId to QuizActivity
                     val intent = Intent(root.context, QuizActivity::class.java)
+
+                    intent.putExtra("COURSE_ID", model.courseId)
+                    intent.putExtra("COURSE_NAME", model.title)
+                    intent.putExtra("TIME", model.time)
+
                     root.context.startActivity(intent)
                 }
             }

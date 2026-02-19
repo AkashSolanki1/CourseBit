@@ -20,7 +20,7 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        appLogo = findViewById(R.id.appLogo)
+        appLogo = findViewById(R.id.logo)
 
         startLogoAnimation()
 
@@ -30,13 +30,13 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun startLogoAnimation() {
-        appLogo.scaleX = 0.8f
-        appLogo.scaleY = 0.8f
+        appLogo.scaleX = 0f
+        appLogo.scaleY = 0f
 
         appLogo.animate()
             .scaleX(1f)
             .scaleY(1f)
-            .setDuration(800)
+            .setDuration(1000)
             .setInterpolator(AccelerateDecelerateInterpolator())
             .start()
     }

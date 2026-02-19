@@ -13,18 +13,33 @@ import androidx.core.view.WindowInsetsCompat
 import com.aktech.skillverify.R
 import com.aktech.skillverify.databinding.ActivityQuizBinding
 import com.aktech.skillverify.models.QuestionModel
+import com.google.android.gms.ads.*
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.firebase.database.FirebaseDatabase
 
 class QuizActivity : AppCompatActivity(), View.OnClickListener {
 
-    companion object {
-        var questionModelList: List<QuestionModel> = listOf()
-        var time: String = ""
-    }
+    private lateinit var binding: ActivityQuizBinding
 
-    lateinit var binding: ActivityQuizBinding
-    var CurrentQuestionIndex = 0
-    var selectedAnswer = ""
-    var score = 0
+    private var questionList = mutableListOf<QuestionModel>()
+    private var currentQuestionIndex = 0
+    private var selectedAnswer = ""
+    private var score = 0
+
+    private var courseId = ""
+    private var courseName = ""
+    private var time = 10
+
+    // ===== AD =====
+    private var startInterstitial: InterstitialAd? = null
+
+    // ===== CONTROL FLAGS =====
+    private var isDataLoaded = false
+    private var isAdFinished = false
+
+    private var adsToShow = 3
+    private var currentAdCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +54,140 @@ class QuizActivity : AppCompatActivity(), View.OnClickListener {
             insets
         }
 
+        // 🔥 GET DATA
+        courseId = intent.getStringExtra("COURSE_ID") ?: ""
+        courseName = intent.getStringExtra("COURSE_NAME") ?: "Course"
+        time = intent.getIntExtra("TIME", 10)
+
+        if (courseId.isEmpty()) {
+            Toast.makeText(this, "Invalid course", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
+        MobileAds.initialize(this)
+
+        // 🔥 SHOW LOADING
+        binding.progressBar.visibility = View.VISIBLE
+
+        loadQuestionsFromFirebase()
+        loadStartInterstitial()
+    }
+
+    // ====================================================
+    // 🔥 LOAD QUESTIONS
+    // ====================================================
+    private fun loadQuestionsFromFirebase() {
+
+        FirebaseDatabase.getInstance().reference
+            .child("courses")
+            .child(courseId)
+            .child("questions")
+            .get()
+            .addOnSuccessListener { snapshot ->
+
+                questionList.clear()
+
+                for (qSnap in snapshot.children) {
+                    val question = qSnap.getValue(QuestionModel::class.java)
+                    question?.let { questionList.add(it) }
+                }
+
+                if (questionList.isEmpty()) {
+                    Toast.makeText(this, "No questions found", Toast.LENGTH_SHORT).show()
+                    finish()
+                    return@addOnSuccessListener
+                }
+
+                // 🔥 Shuffle questions
+                questionList.shuffle()
+
+                // 🔥 Shuffle options
+                questionList = questionList.map {
+                    QuestionModel(
+                        question = it.question,
+                        options = it.options.shuffled(),
+                        correct = it.correct
+                    )
+                }.toMutableList()
+
+                isDataLoaded = true
+                startQuizIfReady()
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Failed to load quiz", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+    }
+
+    // ====================================================
+    // 🔥 LOAD START AD
+    // ====================================================
+    private fun loadStartInterstitial() {
+
+        val adRequest = AdRequest.Builder().build()
+
+        InterstitialAd.load(
+            this,
+            "ca-app-pub-3940256099942544/1033173712",
+            adRequest,
+            object : InterstitialAdLoadCallback() {
+
+                override fun onAdLoaded(interstitialAd: InterstitialAd) {
+                    startInterstitial = interstitialAd
+                    showStartAdIfReady()
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    isAdFinished = true
+                    startQuizIfReady()
+                }
+            }
+        )
+    }
+
+    private fun showStartAdIfReady() {
+
+        if (startInterstitial != null) {
+
+            startInterstitial?.fullScreenContentCallback =
+                object : FullScreenContentCallback() {
+
+                    override fun onAdDismissedFullScreenContent() {
+                        isAdFinished = true
+                        startQuizIfReady()
+                    }
+
+                    override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                        isAdFinished = true
+                        startQuizIfReady()
+                    }
+                }
+
+            startInterstitial?.show(this)
+
+        } else {
+            isAdFinished = true
+            startQuizIfReady()
+        }
+    }
+
+    // ====================================================
+    // 🔥 START ONLY WHEN READY
+    // ====================================================
+    private fun startQuizIfReady() {
+        if (isDataLoaded && isAdFinished) {
+            startQuiz()
+        }
+    }
+
+    // ====================================================
+    // 🚀 START QUIZ
+    // ====================================================
+    private fun startQuiz() {
+
+        binding.progressBar.visibility = View.GONE
+
         binding.apply {
             btn0.setOnClickListener(this@QuizActivity)
             btn1.setOnClickListener(this@QuizActivity)
@@ -47,14 +196,19 @@ class QuizActivity : AppCompatActivity(), View.OnClickListener {
             nextBtn.setOnClickListener(this@QuizActivity)
         }
 
-        loadQuestions()
+        loadQuestion()
         startTimer()
     }
 
+    // ====================================================
+    // ⏳ TIMER
+    // ====================================================
     private fun startTimer() {
-        val totalTimeInMillis = time.toInt() * 60 * 1000L
+
+        val totalTimeInMillis = time * 60 * 1000L
 
         object : CountDownTimer(totalTimeInMillis, 1000L) {
+
             override fun onTick(millisUntilFinished: Long) {
                 val seconds = millisUntilFinished / 1000
                 val minutes = seconds / 60
@@ -70,45 +224,119 @@ class QuizActivity : AppCompatActivity(), View.OnClickListener {
         }.start()
     }
 
-    private fun loadQuestions() {
+    // ====================================================
+    // 📚 LOAD QUESTION
+    // ====================================================
+    private fun loadQuestion() {
+
         selectedAnswer = ""
 
-        if (CurrentQuestionIndex == questionModelList.size) {
+        if (currentQuestionIndex == questionList.size) {
             finishQuiz()
             return
         }
 
+        val q = questionList[currentQuestionIndex]
+
         binding.apply {
+
             questionIndicatorTextview.text =
-                "Question ${CurrentQuestionIndex + 1}/${questionModelList.size}"
+                "Question ${currentQuestionIndex + 1}/${questionList.size}"
 
             questionProgressIndicator.progress =
-                (CurrentQuestionIndex.toFloat() / questionModelList.size.toFloat() * 100).toInt()
+                ((currentQuestionIndex + 1).toFloat() / questionList.size * 100).toInt()
 
-            val currentQuestion = questionModelList[CurrentQuestionIndex]
+            questionTextview.text = q.question
 
-            questionTextview.text = currentQuestion.question
-            btn0.text = currentQuestion.options[0]
-            btn1.text = currentQuestion.options[1]
-            btn2.text = currentQuestion.options[2]
-            btn3.text = currentQuestion.options[3]
+            btn0.text = q.options[0]
+            btn1.text = q.options[1]
+            btn2.text = q.options[2]
+            btn3.text = q.options[3]
         }
     }
 
+    // ====================================================
+    // 🏁 FINISH QUIZ
+    // ====================================================
     private fun finishQuiz() {
-        val totalQuestions = questionModelList.size
+
+        val totalQuestions = questionList.size
         val percentage = ((score.toFloat() / totalQuestions) * 100).toInt()
+
+        showSequentialAdsThenOpenResult(percentage, totalQuestions)
+    }
+
+    // ====================================================
+    // 🔥 ADS AFTER QUIZ
+    // ====================================================
+    private fun showSequentialAdsThenOpenResult(
+        percentage: Int,
+        totalQuestions: Int
+    ) {
+
+        if (currentAdCount >= adsToShow) {
+            openResultScreen(percentage, totalQuestions)
+            return
+        }
+
+        val adRequest = AdRequest.Builder().build()
+
+        InterstitialAd.load(
+            this,
+            "ca-app-pub-3940256099942544/1033173712",
+            adRequest,
+            object : InterstitialAdLoadCallback() {
+
+                override fun onAdLoaded(interstitialAd: InterstitialAd) {
+
+                    interstitialAd.fullScreenContentCallback =
+                        object : FullScreenContentCallback() {
+
+                            override fun onAdDismissedFullScreenContent() {
+                                currentAdCount++
+                                showSequentialAdsThenOpenResult(
+                                    percentage,
+                                    totalQuestions
+                                )
+                            }
+
+                            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                                currentAdCount++
+                                showSequentialAdsThenOpenResult(
+                                    percentage,
+                                    totalQuestions
+                                )
+                            }
+                        }
+
+                    interstitialAd.show(this@QuizActivity)
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    openResultScreen(percentage, totalQuestions)
+                }
+            }
+        )
+    }
+
+    private fun openResultScreen(
+        percentage: Int,
+        totalQuestions: Int
+    ) {
 
         val intent = Intent(this, QuizResultActivity::class.java)
         intent.putExtra("PERCENTAGE", percentage)
         intent.putExtra("SCORE", score)
-        intent.putExtra("COURSE_NAME", "Java Programming")
+        intent.putExtra("COURSE_NAME", courseName)
         intent.putExtra("TOTAL", totalQuestions)
 
         startActivity(intent)
         finish()
     }
 
+    // ====================================================
+    // CLICK
+    // ====================================================
     override fun onClick(view: View?) {
 
         binding.apply {
@@ -123,20 +351,16 @@ class QuizActivity : AppCompatActivity(), View.OnClickListener {
         if (clickedBtn.id == R.id.next_btn) {
 
             if (selectedAnswer.isEmpty()) {
-                Toast.makeText(
-                    applicationContext,
-                    "Please Select answer to Continue",
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(this, "Select an answer", Toast.LENGTH_SHORT).show()
                 return
             }
 
-            if (selectedAnswer == questionModelList[CurrentQuestionIndex].correct) {
+            if (selectedAnswer == questionList[currentQuestionIndex].correct) {
                 score++
             }
 
-            CurrentQuestionIndex++
-            loadQuestions()
+            currentQuestionIndex++
+            loadQuestion()
 
         } else {
             selectedAnswer = clickedBtn.text.toString()

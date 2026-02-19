@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.aktech.skillverify.adapters.QuizlistAdapter
@@ -15,8 +16,8 @@ import com.google.android.gms.ads.*
 class HomeFragment : Fragment() {
 
     private lateinit var binding: FragmentHomeBinding
-    private lateinit var quizModelList: MutableList<QuizModel>
     private lateinit var adapter: QuizlistAdapter
+    private val quizModelList = mutableListOf<QuizModel>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -29,33 +30,64 @@ class HomeFragment : Fragment() {
         MobileAds.initialize(requireContext())
         loadNativeAd()
 
-        quizModelList = mutableListOf()
-        getDataFromFirebase()
+        setupRecycler()
+        getCourses()
 
         return binding.root
     }
 
-    private fun setUpRecyclerView() {
-        binding.progressBar.visibility = View.GONE
+    // ======================
+    // Recycler Setup
+    // ======================
+    private fun setupRecycler() {
         adapter = QuizlistAdapter(quizModelList)
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
     }
 
-    private fun getDataFromFirebase() {
+    // ======================
+    // Fetch Courses
+    // ======================
+    private fun getCourses() {
+
         binding.progressBar.visibility = View.VISIBLE
 
-        FirebaseDatabase.getInstance().reference.get()
+        FirebaseDatabase.getInstance().reference
+            .child("courses")   // 🔥 FIXED
+            .get()
             .addOnSuccessListener { snapshot ->
+
+                binding.progressBar.visibility = View.GONE
                 quizModelList.clear()
-                for (child in snapshot.children) {
-                    val quiz = child.getValue(QuizModel::class.java)
-                    quiz?.let { quizModelList.add(it) }
+
+                for (courseSnap in snapshot.children) {
+
+                    val quiz = courseSnap.getValue(QuizModel::class.java)
+
+                    quiz?.let {
+                        it.courseId = courseSnap.key ?: ""   // 🔥 IMPORTANT
+                        quizModelList.add(it)
+                    }
                 }
-                setUpRecyclerView()
+
+                // Sort courses
+                quizModelList.sortBy { it.id.toInt() }
+
+                adapter.notifyDataSetChanged()
+            }
+            .addOnFailureListener {
+                binding.progressBar.visibility = View.GONE
+                Toast.makeText(
+                    requireContext(),
+                    "Failed to load courses",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
     }
 
+    // ======================
+    // Native Ads
+    // ======================
     private fun loadNativeAd() {
 
         val adLoader = AdLoader.Builder(
@@ -66,12 +98,10 @@ class HomeFragment : Fragment() {
 
                 val adView = binding.nativeAdView
 
-                // Bind views
                 adView.mediaView = binding.adMedia
                 adView.headlineView = binding.adHeadline
                 adView.callToActionView = binding.adCallToAction
 
-                // Populate data
                 binding.adHeadline.text = nativeAd.headline
 
                 nativeAd.callToAction?.let {
@@ -86,5 +116,10 @@ class HomeFragment : Fragment() {
             .build()
 
         adLoader.loadAd(AdRequest.Builder().build())
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding.nativeAdView.destroy()
     }
 }

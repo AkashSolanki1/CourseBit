@@ -2,64 +2,57 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/splash_gradient_bg"
-    tools:context=".activities.SplashActivity">
+    android:background="@drawable/bg_gradient">
 
-    <!-- App Logo -->
-    <ImageView
-        android:id="@+id/appLogo"
-        android:layout_width="140dp"
-        android:layout_height="140dp"
-        android:contentDescription="App Logo"
-        android:src="@drawable/app_icon"
+    <!-- Glow -->
+    <View
+        android:id="@+id/glow"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:background="@drawable/glow_bg"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/appName"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.45"/>
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!-- Logo -->
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:src="@drawable/app_icon"
+        app:layout_constraintTop_toTopOf="@id/glow"
+        app:layout_constraintBottom_toBottomOf="@id/glow"
+        app:layout_constraintStart_toStartOf="@id/glow"
+        app:layout_constraintEnd_toEndOf="@id/glow"/>
 
     <!-- App Name -->
     <TextView
-        android:id="@+id/appName"
+        android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="SkillVerify"
         android:textSize="26sp"
         android:textStyle="bold"
-        android:textColor="@android:color/white"
-        android:letterSpacing="0.05"
-        app:layout_constraintTop_toBottomOf="@id/appLogo"
+        android:textColor="#2D2D2D"
+        app:layout_constraintTop_toBottomOf="@id/logo"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="16dp"/>
 
     <!-- Tagline -->
     <TextView
-        android:id="@+id/taglineTv"
+        android:id="@+id/tagline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Get your certificate for free"
-        android:textSize="15sp"
-        android:textColor="#E0E0E0"
-        android:letterSpacing="0.02"
-        app:layout_constraintTop_toBottomOf="@id/appName"
+        android:text="Learn. Test. Earn Certificates."
+        android:textSize="14sp"
+        android:textColor="#666"
+        app:layout_constraintTop_toBottomOf="@id/title"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="6dp"/>
-
-    <!-- Loading Indicator -->
-    <ProgressBar
-        android:id="@+id/loadingBar"
-        style="?android:attr/progressBarStyleSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:indeterminateTint="@android:color/white"
-        app:layout_constraintTop_toBottomOf="@id/taglineTv"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="24dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

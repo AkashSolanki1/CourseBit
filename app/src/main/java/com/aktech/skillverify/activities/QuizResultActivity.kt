@@ -24,6 +24,7 @@ class QuizResultActivity : AppCompatActivity() {
     private var percentage = 0
     private var certKey = ""
     private var previewBitmap: Bitmap? = null
+    private var fromHistory = false
 
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
@@ -32,8 +33,14 @@ class QuizResultActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quiz_result)
 
+        // 🔥 Check source
+        fromHistory = intent.getBooleanExtra("FROM_HISTORY", false)
+
         courseName = intent.getStringExtra("COURSE_NAME") ?: "Course"
         percentage = intent.getIntExtra("PERCENTAGE", 0)
+        studentName = intent.getStringExtra("STUDENT_NAME") ?: ""
+        certKey = intent.getStringExtra("CERT_KEY") ?: ""
+
         val score = intent.getIntExtra("SCORE", 0)
         val total = intent.getIntExtra("TOTAL", 0)
 
@@ -50,20 +57,31 @@ class QuizResultActivity : AppCompatActivity() {
 
         progress.progress = percentage
         progressText.text = "$percentage%"
-        scoreSubtitle.text = "$score out of $total questions are correct"
+
+        if (!fromHistory) {
+            scoreSubtitle.text = "$score out of $total questions are correct"
+        } else {
+            scoreSubtitle.text = "Certificate History"
+        }
 
         if (percentage >= 60) {
 
-            scoreTitle.text = "Congratulations! You Passed 🎉"
+            scoreTitle.text = "Congratulations! 🎉"
             scoreTitle.setTextColor(Color.parseColor("#2E7D32"))
 
             certificatePreview.visibility = View.VISIBLE
             certificateActions.visibility = View.VISIBLE
             retryBtn.visibility = View.GONE
 
-            fetchStudentName { name ->
-                studentName = name
-                generatePreview(certificatePreview)
+            if (fromHistory) {
+                // 🔥 Just generate bitmap (NO SAVE)
+                generatePreviewOnly(certificatePreview)
+            } else {
+                // 🔥 Generate + Save
+                fetchStudentName { name ->
+                    studentName = name
+                    generatePreviewAndSave(certificatePreview)
+                }
             }
 
             downloadBtn.setOnClickListener { downloadImage() }
@@ -81,11 +99,47 @@ class QuizResultActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- PREVIEW ----------
-
-    private fun generatePreview(imageView: ImageView) {
+    // =====================================================
+    // 🔥 GENERATE + SAVE (ONLY WHEN QUIZ FINISHED)
+    // =====================================================
+    private fun generatePreviewAndSave(imageView: ImageView) {
         executor.execute {
+
             certKey = CertificateUtils.generateCertificateKey()
+
+            val qr = CertificateUtils.generateQrBitmap(
+                CertificateUtils.getVerifyUrl(certKey)
+            )
+
+            previewBitmap = CertificateUtils.generateCertificateBitmap(
+                this,
+                studentName,
+                courseName,
+                certKey,
+                qr
+            )
+
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null) {
+                CertificateUtils.saveCertificate(
+                    user.uid,
+                    studentName,
+                    percentage,
+                    certKey
+                )
+            }
+
+            handler.post {
+                imageView.setImageBitmap(previewBitmap)
+            }
+        }
+    }
+
+    // =====================================================
+    // 🔥 GENERATE ONLY (FROM HISTORY)
+    // =====================================================
+    private fun generatePreviewOnly(imageView: ImageView) {
+        executor.execute {
 
             val qr = CertificateUtils.generateQrBitmap(
                 CertificateUtils.getVerifyUrl(certKey)
@@ -105,20 +159,13 @@ class QuizResultActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- DOWNLOAD ----------
-
+    // =====================================================
+    // DOWNLOAD
+    // =====================================================
     private fun downloadImage() {
         if (previewBitmap == null) return
 
         executor.execute {
-            val user = FirebaseAuth.getInstance().currentUser ?: return@execute
-
-            CertificateUtils.saveCertificate(
-                user.uid,
-                studentName,
-                percentage,
-                certKey
-            )
 
             val file = CertificateUtils.generateCertificateImage(
                 previewBitmap!!,
@@ -136,12 +183,14 @@ class QuizResultActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- SHARE ----------
-
+    // =====================================================
+    // SHARE
+    // =====================================================
     private fun shareImage() {
         if (previewBitmap == null) return
 
         executor.execute {
+
             val file = CertificateUtils.generateCertificateImage(
                 previewBitmap!!,
                 certKey
@@ -157,29 +206,19 @@ class QuizResultActivity : AppCompatActivity() {
     private fun shareOnWhatsApp(file: File) {
         val uri = FileProvider.getUriForFile(
             this,
-            "${packageName}.provider",
+            "$packageName.provider",
             file
         )
-
-        val message =
-            "Want to take free preparation with certificates too?\n" +
-                    "Download the app at https://playstore"
 
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, message)   // ✅ MESSAGE ADDED
             setPackage("com.whatsapp")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
 
-        try {
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "WhatsApp not installed", Toast.LENGTH_SHORT).show()
-        }
+        startActivity(intent)
     }
-
 
     private fun notifyDownload(file: File) {
         sendBroadcast(
